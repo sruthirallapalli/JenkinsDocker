@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineMax - Movie Ticket Booking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            background: linear-gradient(135deg, #1e40af, #831843);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .tagline {
+            font-style: italic;
+            color: #e2e8f0;
+        }
+
+        .movies-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .movie-card {
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 380px;
+            object-fit: cover;
+            border-bottom: 3px solid #6366f1;
+        }
+
+        .movie-info {
+            padding: 15px;
+        }
+
+        .movie-title {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            color: #f8fafc;
+        }
+
+        .movie-details {
+            color: #94a3b8;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .movie-price {
+            font-size: 1.3rem;
+            color: #10b981;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #6366f1;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #4f46e5;
+        }
+
+        .booking-panel {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .booking-panel.active {
+            display: block;
+        }
+
+        .panel-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #f8fafc;
+            text-align: center;
+        }
+
+        .booking-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background: #334155;
+            color: #f8fafc;
+        }
+
+        .summary {
+            background: #334155;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .total {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #10b981;
+            border-top: 1px solid #475569;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .confirmation {
+            text-align: center;
+            padding: 40px;
+            background: #1e293b;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .confirmation.active {
+            display: block;
+        }
+
+        .confirmation h2 {
+            color: #10b981;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+
+        .ticket {
+            background: linear-gradient(135deg, #6366f1, #10b981);
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 400px;
+            margin: 20px auto;
+            text-align: left;
+        }
+
+        .ticket-info {
+            margin-bottom: 10px;
+        }
+
+        .ticket-info span {
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        @media (max-width: 768px) {
+            .booking-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .movies-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CineMax Theater</h1>
+            <p class="tagline">Experience movies like never before</p>
+        </header>
+
+        <div class="movies-container">
+            <!-- Movie 1 -->
+            <div class="movie-card">
+                <img src="https://source.unsplash.com/featured/?action,movie" alt="Action Movie" class="movie-poster">
+                <div class="movie-info">
+                    <h3 class="movie-title">Quantum Horizon</h3>
+                    <p class="movie-details">Action, Sci-Fi | 2h 15m | PG-13</p>
+                    <p class="movie-price">$12.99</p>
+                    <button class="btn" onclick="selectMovie('Quantum Horizon', 12.99, 'https://source.unsplash.com/featured/?action,movie')">Select Movie</button>
+                </div>
+            </div>
+
+            <!-- Movie 2 -->
+            <div class="movie-card">
+                <img src="https://source.unsplash.com/featured/?comedy,movie" alt="Comedy Movie" class="movie-poster">
+                <div class="movie-info">
+                    <h3 class="movie-title">Laugh Out Loud</h3>
+                    <p class="movie-details">Comedy | 1h 45m | PG</p>
+                    <p class="movie-price">$10.99</p>
+                    <button class="btn" onclick="selectMovie('Laugh Out Loud', 10.99, 'https://source.unsplash.com/featured/?comedy,movie')">Select Movie</button>
+                </div>
+            </div>
+
+            <!-- Movie 3 -->
+            <div class="movie-card">
+                <img src="https://source.unsplash.com/featured/?drama,movie" alt="Drama Movie" class="movie-poster">
+                <div class="movie-info">
+                    <h3 class="movie-title">The Silent Echo</h3>
+                    <p class="movie-details">Drama, Romance | 2h 5m | R</p>
+                    <p class="movie-price">$11.99</p>
+                    <button class="btn" onclick="selectMovie('The Silent Echo', 11.99, 'https://source.unsplash.com/featured/?drama,movie')">Select Movie</button>
+                </div>
+            </div>
+
+            <!-- Movie 4 -->
+            <div class="movie-card">
+                <img src="https://source.unsplash.com/featured/?horror,movie" alt="Horror Movie" class="movie-poster">
+                <div class="movie-info">
+                    <h3 class="movie-title">Midnight Shadows</h3>
+                    <p class="movie-details">Horror, Thriller | 1h 55m | R</p>
+                    <p class="movie-price">$13.99</p>
+                    <button class="btn" onclick="selectMovie('Midnight Shadows', 13.99, 'https://source.unsplash.com/featured/?horror,movie')">Select Movie</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="bookingPanel" class="booking-panel">
+            <h2 class="panel-title">Book Your Tickets</h2>
+            <div class="booking-form">
+                <div class="form-group">
+                    <label for="movieTitle">Movie</label>
+                    <input type="text" id="movieTitle" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="showtime">Showtime</label>
+                    <select id="showtime">
+                        <option value="10:00 AM">10:00 AM</option>
+                        <option value="1:30 PM">1:30 PM</option>
+                        <option value="4:45 PM">4:45 PM</option>
+                        <option value="8:00 PM">8:00 PM</option>
+                        <option value="10:30 PM">10:30 PM</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tickets">Number of Tickets</label>
+                    <input type="number" id="tickets" min="1" max="10" value="1">
+                </div>
+                <div class="form-group">
+                    <label for="seatType">Seat Type</label>
+                    <select id="seatType">
+                        <option value="standard">Standard ($2.00)</option>
+                        <option value="premium">Premium ($5.00)</option>
+                        <option value="vip">VIP ($8.00)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="summary">
+                <h3>Order Summary</h3>
+                <div class="summary-item">
+                    <span>Tickets:</span>
+                    <span id="ticketCost">$0.00</span>
+                </div>
+                <div class="summary-item">
+                    <span>Seat Upgrade:</span>
+                    <span id="seatCost">$0.00</span>
+                </div>
+                <div class="summary-item total">
+                    <span>Total:</span>
+                    <span id="totalCost">$0.00</span>
+                </div>
+            </div>
+
+            <button class="btn" style="margin-top: 20px;" onclick="confirmBooking()">Complete Booking</button>
+        </div>
+
+        <div id="confirmation" class="confirmation">
+            <h2>Booking Confirmed!</h2>
+            <p>Thank you for your purchase. Your tickets are ready.</p>
+            
+            <div class="ticket">
+                <h3>E-Ticket</h3>
+                <div class="ticket-info">
+                    <p>Movie: <span id="confirmMovie"></span></p>
+                    <p>Showtime: <span id="confirmShowtime"></span></p>
+                    <p>Tickets: <span id="confirmTickets"></span></p>
+                    <p>Seat Type: <span id="confirmSeat"></span></p>
+                    <p>Total: <span id="confirmTotal"></span></p>
+                </div>
+                <p>Booking Reference: <span id="bookingRef"></span></p>
+            </div>
+            
+            <button class="btn" style="margin-top: 20px;" onclick="window.location.reload()">Book Another Movie</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedMoviePrice = 0;
+        let selectedMovieTitle = '';
+        let selectedMovieImage = '';
+
+        function selectMovie(title, price, image) {
+            selectedMovieTitle = title;
+            selectedMoviePrice = price;
+            selectedMovieImage = image;
+            
+            // Show booking panel
+            document.getElementById('bookingPanel').classList.add('active');
+            
+            // Set movie title
+            document.getElementById('movieTitle').value = title;
+            
+            // Scroll to booking panel
+            document.getElementById('bookingPanel').scrollIntoView({ behavior: 'smooth' });
+            
+            // Calculate initial cost
+            calculateCost();
+        }
+
+        // Add event listeners for dynamic calculations
+        document.getElementById('tickets').addEventListener('input', calculateCost);
+        document.getElementById('seatType').addEventListener('change', calculateCost);
+        document.getElementById('showtime').addEventListener('change', calculateCost);
+
+        function calculateCost() {
+            const ticketCount = parseInt(document.getElementById('tickets').value) || 0;
+            const seatType = document.getElementById('seatType').value;
+            
+            // Calculate seat upgrade cost
+            let seatUpgrade = 0;
+            if (seatType === 'premium') seatUpgrade = 5;
+            else if (seatType === 'vip') seatUpgrade = 8;
+            else seatUpgrade = 2;
+            
+            // Calculate costs
+            const ticketCost = ticketCount * selectedMoviePrice;
+            const seatCost = ticketCount * seatUpgrade;
+            const totalCost = ticketCost + seatCost;
+            
+            // Update display
+            document.getElementById('ticketCost').textContent = `$${ticketCost.toFixed(2)}`;
+            document.getElementById('seatCost').textContent = `$${seatCost.toFixed(2)}`;
+            document.getElementById('totalCost').textContent = `$${totalCost.toFixed(2)}`;
+        }
+
+        function confirmBooking() {
+            // Get booking details
+            const showtime = document.getElementById('showtime').value;
+            const ticketCount = document.getElementById('tickets').value;
+            const seatType = document.getElementById('seatType');
+            const seatTypeText = seatType.options[seatType.selectedIndex].text;
+            
+            // Calculate total cost
+            calculateCost();
+            const totalCost = document.getElementById('totalCost').textContent;
+            
+            // Generate random booking reference
+            const bookingRef = 'BK' + Math.floor(100000 + Math.random() * 900000);
+            
+            // Update confirmation page
+            document.getElementById('confirmMovie').textContent = selectedMovieTitle;
+            document.getElementById('confirmShowtime').textContent = showtime;
+            document.getElementById('confirmTickets').textContent = ticketCount;
+            document.getElementById('confirmSeat').textContent = seatTypeText;
+            document.getElementById('confirmTotal').textContent = totalCost;
+            document.getElementById('bookingRef').textContent = bookingRef;
+            
+            // Show confirmation, hide booking panel
+            document.getElementById('bookingPanel').classList.remove('active');
+            document.getElementById('confirmation').classList.add('active');
+            
+            // Scroll to confirmation
+            document.getElementById('confirmation').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize calculations on page load
+        window.onload = function() {
+            calculateCost();
+        };
+    </script>
+</body>
+</html>
